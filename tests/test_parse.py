@@ -72,6 +72,7 @@ def test_telegram_export(tmp_path):
     assert "Sam Sample" not in out.read_text()
 
 
+ HEAD
 def test_stats_endings_and_modifiers(tmp_path):
     msgs = tmp_path / "m.jsonl"
     rows = [{"text": "super 👍🏻", "from_me": True}, {"text": "ok.", "from_me": True},
@@ -169,3 +170,17 @@ def test_privacy_guarantees(tmp_path):
     assert "Petra" not in out.read_text()
     r = run(ROOT / "scripts/style_stats.py", out, "--outdir", tmp_path / "style")
     assert stat.S_IMODE((tmp_path / "style/stats.json").stat().st_mode) == 0o600
+
+def test_instagram_export(tmp_path):
+    out = tmp_path / "m.jsonl"
+    r = run(ROOT / "scripts/parse_instagram.py", FIX / "instagram_result.json", "--me", "Alex Beispiel", "--out", out)
+    assert r.returncode == 0, r.stderr
+    msgs = [json.loads(l) for l in out.read_text(encoding="utf-8").splitlines()]
+    # Export order is newest first and text is latin-1 escaped UTF-8; both must be undone.
+    assert [m["text"] for m in msgs] == ["klar, wann gehts los?", "ich bin flexibel",
+                                        "Grüße aus München, passt!", "bis gleich 🍕"]
+    assert msgs[0]["reply_to"] == "Hey, kommst du heute mit?"
+    assert msgs[2]["reply_to"] == "so 18 uhr wäre gut"
+    assert all("author" not in m for m in msgs)  # no names in output
+    assert "Sam Sample" not in out.read_text(encoding="utf-8")  # neither the partner's name nor the chat title
+    assert "das sollte nicht auftauchen" not in out.read_text(encoding="utf-8")  # unsent messages are skipped
