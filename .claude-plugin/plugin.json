@@ -1,0 +1,7 @@
+{
+  "name": "write-like-me",
+  "version": "0.1.0",
+  "description": "Claude learns how you write from your own WhatsApp exports and drafts messages in your voice. Runs locally.",
+  "license": "MIT",
+  "keywords": ["style", "whatsapp", "writing", "voice", "few-shot"]
+}

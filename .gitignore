@@ -1,0 +1,8 @@
+# Your chats and everything derived from them stay local.
+exports/
+_chat.txt
+*.jsonl
+!tests/fixtures/*.jsonl
+style/
+__pycache__/
+.DS_Store

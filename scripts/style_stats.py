@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Measure your writing style and pick few-shot examples.
+
+Reads the JSONL from parse_whatsapp.py and writes:
+  - stats.json     measurable habits (length, emojis, punctuation, openers ...)
+  - examples.jsonl a diverse set of real reply pairs for few-shot prompting
+
+Numbers beat adjectives: "median 9 words, 0.4 emojis per message,
+no full stop at the end in 81 %" steers a model better than "casual".
+
+Usage:
+  python3 style_stats.py messages.jsonl --outdir style/ [--examples 40]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import random
+import re
+import statistics
+from collections import Counter
+from pathlib import Path
+
+EMOJI = re.compile(
+    "[\U0001F300-\U0001FAFF\U00002600-\U000027BF\U0001F1E6-\U0001F1FF❤✌✅]"
+)
+WORD = re.compile(r"\w+", re.UNICODE)
+
+
+def pct(n: int, total: int) -> float:
+    return round(100 * n / total, 1) if total else 0.0
+
+
+def first_words(text: str, n: int = 2) -> str:
+    return " ".join(WORD.findall(text.lower())[:n])
+
+
+def compute(msgs: list[dict]) -> dict:
+    texts = [m["text"] for m in msgs]
+    total = len(texts)
+    words = [len(WORD.findall(t)) for t in texts]
+    emojis = Counter(e for t in texts for e in EMOJI.findall(t))
+    endings = Counter(
+        "emoji" if EMOJI.search(t[-2:]) else (t.rstrip()[-1] if t.rstrip() else "")
+        for t in texts
+    )
+    openers = Counter(first_words(t) for t in texts if WORD.search(t))
+    lower_start = sum(1 for t in texts if t[:1].islower())
+    multi_line = sum(1 for t in texts if "\n" in t)
+    laughs = Counter(m.group(0).lower() for t in texts for m in re.finditer(r"\b(?:ha){2,}\b|\bhehe+\b|\blol\b|\bxd\b", t, re.I))
+
+    return {
+        "messages": total,
+        "words_median": statistics.median(words) if words else 0,
+        "words_p90": sorted(words)[int(0.9 * (total - 1))] if words else 0,
+        "share_one_liner_under_6_words": pct(sum(w < 6 for w in words), total),
+        "emojis_per_message": round(sum(emojis.values()) / total, 2) if total else 0,
+        "top_emojis": emojis.most_common(10),
+        "message_endings": {k or "(empty)": pct(v, total) for k, v in endings.most_common(8)},
+        "share_starting_lowercase": pct(lower_start, total),
+        "share_multi_line": pct(multi_line, total),
+        "share_question": pct(sum("?" in t for t in texts), total),
+        "share_exclamation": pct(sum("!" in t for t in texts), total),
+        "laughter": laughs.most_common(5),
+        "top_openers": openers.most_common(15),
+    }
+
+
+def pick_examples(msgs: list[dict], k: int, seed: int) -> list[dict]:
+    """Stratify by length so short and long replies are both represented."""
+    pairs = [m for m in msgs if m.get("reply_to") and 2 <= len(m["text"]) <= 600]
+    rnd = random.Random(seed)
+    buckets: dict[str, list] = {"short": [], "mid": [], "long": []}
+    for m in pairs:
+        n = len(WORD.findall(m["text"]))
+        buckets["short" if n < 6 else "mid" if n < 25 else "long"].append(m)
+    quota = {"short": 0.4, "mid": 0.4, "long": 0.2}
+    chosen = []
+    for name, items in buckets.items():
+        rnd.shuffle(items)
+        chosen += items[: max(1, int(k * quota[name]))] if items else []
+    rnd.shuffle(chosen)
+    return [{"incoming": m["reply_to"], "reply": m["text"]} for m in chosen[:k]]
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("messages", type=Path)
+    ap.add_argument("--outdir", type=Path, default=Path("style"))
+    ap.add_argument("--examples", type=int, default=40)
+    ap.add_argument("--seed", type=int, default=7)
+    args = ap.parse_args(argv)
+
+    msgs = [json.loads(line) for line in args.messages.open(encoding="utf-8") if line.strip()]
+    msgs = [m for m in msgs if m.get("from_me", True)]
+    if len(msgs) < 50:
+        print(f"Warning: only {len(msgs)} own messages. Aim for 300+ for a stable profile.")
+
+    args.outdir.mkdir(parents=True, exist_ok=True)
+    stats = compute(msgs)
+    (args.outdir / "stats.json").write_text(json.dumps(stats, ensure_ascii=False, indent=2), encoding="utf-8")
+    examples = pick_examples(msgs, args.examples, args.seed)
+    with (args.outdir / "examples.jsonl").open("w", encoding="utf-8") as fh:
+        for ex in examples:
+            fh.write(json.dumps(ex, ensure_ascii=False) + "\n")
+    print(f"stats.json and {len(examples)} examples written to {args.outdir}/")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

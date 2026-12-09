@@ -1,0 +1,63 @@
+# write-like-me
+
+**Claude learns how you write from your own WhatsApp chats and drafts messages that sound like you.**
+
+Runs locally. Your chats never leave your machine. No API key, no account, no upload.
+
+```
+You:    Answer this like I would: "Hey, are you coming to the barbecue on Saturday?"
+Claude: jo bin dabei 👍
+        bring ich was mit?
+```
+
+## How it works
+
+1. **Export** a few WhatsApp chats ("Export chat" → "Without media").
+2. **Parse** them. Only *your* messages are kept; links, emails, phone numbers and IBANs are
+   redacted; other people's names are dropped.
+3. **Measure** your habits: message length, emojis, how you end messages, lowercase, questions.
+4. **Profile.** Claude reads your real messages and writes a style profile with numbers, quoted
+   evidence and a few-shot set. You correct it.
+5. **Draft.** Ask Claude to write anything "like me".
+
+The approach and why it works: [docs/best-practices.md](docs/best-practices.md).
+
+## Install (Claude Code)
+
+```bash
+git clone https://github.com/<owner>/write-like-me
+claude plugin install ./write-like-me
+```
+
+Then in Claude Code: *"Build my style profile from my WhatsApp exports"*.
+
+Without Claude Code, the scripts work on their own (Python 3.9+, no dependencies):
+
+```bash
+python3 scripts/parse_whatsapp.py exports/*/_chat.txt --list-authors
+python3 scripts/parse_whatsapp.py exports/*/_chat.txt --me "Your Name" --out messages.jsonl
+python3 scripts/style_stats.py messages.jsonl --outdir style/
+```
+
+## Privacy
+
+- Everything stays on your machine. `.gitignore` excludes exports and everything derived from them.
+- Only your own messages are kept. The message you replied to is kept as context (redacted) so
+  Claude can learn *how* you answer; it stays local.
+- Only build a profile of yourself. Building one of another person from their messages without
+  their consent is not what this tool is for.
+
+## Supported formats
+
+iOS and Android exports in German and English date formats (`[09.12.26, 14:03:11] Name: …`,
+`09.12.26, 14:03 - Name: …`, `12/9/26, 2:03 PM - Name: …`). Other locales: open an issue with
+an anonymised sample line.
+
+## Contributing
+
+Issues and pull requests welcome, especially parsers for more export locales and evaluations
+that show where drafts still miss.
+
+## License
+
+MIT. Made by [dualo](https://dualo.ai), who build AI twins of real people.

@@ -1,0 +1,5 @@
+12/1/26, 7:15 PM - Messages and calls are end-to-end encrypted.
+12/1/26, 7:16 PM - Sam Sample: can you send me the address?
+12/1/26, 7:20 PM - Alex Beispiel: sure, its mail@example.org
+12/1/26, 7:21 PM - Alex Beispiel: Missed voice call
+12/1/26, 7:22 PM - Sam Sample: thx!
