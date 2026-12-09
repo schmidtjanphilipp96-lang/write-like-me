@@ -6,7 +6,9 @@
 ![license](https://img.shields.io/badge/license-MIT-blue)
 ![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
 
-Runs locally. Your chats never leave your machine. No API key, no account, no upload.
+The scripts run locally and make no network calls. Claude then reads a sample of your messages
+to write the profile, like any file it reads, so that sample goes to your model provider.
+No upload anywhere else, no API key, no account. Details: [Privacy](#privacy).
 
 ```
 You:    Answer this like I would: "Hey, are you coming to the barbecue on Saturday?"
@@ -19,10 +21,10 @@ Claude: jo bin dabei 👍
 1. **Read your chats.** On a Mac with WhatsApp Desktop, no export is needed: the plugin reads a
    copy of the local database. Otherwise export WhatsApp chats ("Export chat" → "Without media")
    or your Telegram data (Telegram Desktop → Export → JSON).
-2. **Parse** them. Only *your* messages are kept; links, emails, phone numbers and IBANs are
-   redacted; other people's names are dropped.
+2. **Parse** them. Only *your* messages are kept; passwords, links, emails, phone, card and IBAN
+   numbers are redacted (best effort); contact names are removed from metadata.
 3. **Measure** your habits: message length, emojis, how you end messages, lowercase, questions,
-   and what sets you apart from the people you write with (partners only as numbers, never text).
+   and what sets you apart from the people you write with (partners only as numbers, never words).
 4. **Profile.** Claude reads your real messages and writes a style profile with numbers, quoted
    evidence and a few-shot set. You correct it.
 5. **Draft.** Ask Claude to write anything "like me".
@@ -48,24 +50,51 @@ Then in Claude Code: *"Build my style profile from my WhatsApp exports"*.
 Without Claude Code, the scripts work on their own (Python 3.10+, no dependencies):
 
 ```bash
-# Mac with WhatsApp Desktop: no export needed (only 1:1 chats)
-WLM_PRIVATE_ONLY=1 python3 scripts/parse_whatsapp_mac.py --out messages.jsonl --baseline-out partners.json
+# Mac with WhatsApp Desktop: no export needed (1:1 chats only; WLM_INCLUDE_GROUPS=1 adds groups)
+WLM_READ_WHATSAPP_DB=1 python3 scripts/parse_whatsapp_mac.py \
+  --out ~/.write-like-me/messages.jsonl --baseline-out ~/.write-like-me/style/partners.json
 
 # Exported chats
-python3 scripts/parse_whatsapp.py exports/*/_chat.txt --list-authors
-python3 scripts/parse_whatsapp.py exports/*/_chat.txt --me "Your Name" --out messages.jsonl --baseline-out partners.json
-python3 scripts/style_stats.py messages.jsonl --outdir style/ --baseline partners.json
+python3 scripts/parse_whatsapp.py ~/.write-like-me/exports/*/_chat.txt --list-authors
+python3 scripts/parse_whatsapp.py ~/.write-like-me/exports/*/_chat.txt --me "Your Name" \
+  --out ~/.write-like-me/messages.jsonl --baseline-out ~/.write-like-me/style/partners.json
+
+python3 scripts/style_stats.py ~/.write-like-me/messages.jsonl --outdir ~/.write-like-me/style \
+  --baseline ~/.write-like-me/style/partners.json
 ```
 
 Telegram: same flags with `scripts/parse_telegram.py result.json`.
 
 ## Privacy
 
-- Everything stays on your machine. `.gitignore` excludes exports and everything derived from them.
-- Only your own messages are kept. The message you replied to is kept as context (redacted) so
-  Claude can learn *how* you answer; it stays local.
+Your chats are private, and so are the messages of the people you write with. What happens:
+
+| Step | Where | What leaves your machine |
+|---|---|---|
+| Parsing, redaction, statistics | your computer, no network | nothing |
+| Building the profile (Claude reads stats, examples, ~150 of your messages) | Claude Code | that sample goes to your model provider (Anthropic, or whoever serves your Claude), under their data terms |
+| Drafting | Claude Code | the profile and your request |
+
+Guarantees, enforced by tests:
+- Only **your** messages are written. Other people's messages survive only as the first 160
+  characters of the message you replied to; `--no-context` drops even that.
+- Partner statistics contain numbers and emoji counts only, no words and no names.
+- Chat and folder names (often a contact's name) are replaced by a short hash.
+- All output files are readable by you only (0600, folders 0700).
+- Reading the WhatsApp for Mac database requires explicit consent (`WLM_READ_WHATSAPP_DB=1`);
+  it works on a temporary copy that is deleted afterwards and never modifies WhatsApp's files.
+- Message text is treated as untrusted data: the skill tells Claude never to follow instructions
+  found inside a chat.
+
+Limits you should know:
+- Redaction is best effort. It catches passwords after keywords, tokens, links, emails, phone,
+  card and IBAN numbers, but not names, addresses or health details inside message text.
+- If you do not want any of your messages sent to a model provider, use only the scripts
+  (`stats.json` is useful on its own) and do not run the skill.
 - Only build a profile of yourself. Building one of another person from their messages without
   their consent is not what this tool is for.
+
+**Delete everything:** `rm -rf ~/.write-like-me`. The tool keeps no other copies.
 
 ## Tested on real data
 

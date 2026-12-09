@@ -6,13 +6,18 @@ copies it to a temporary folder, opens the copy read-only and yields text messag
 Your own messages are marked as author "Me". Runs fully offline.
 
 Usage:
-  python3 parse_whatsapp_mac.py --out messages.jsonl --baseline-out style/partners.json
-  WLM_PRIVATE_ONLY=1 WLM_SINCE=2025-01-01 python3 parse_whatsapp_mac.py --out messages.jsonl
-  python3 parse_whatsapp_mac.py /path/to/ChatStorage.sqlite --out messages.jsonl
+  WLM_READ_WHATSAPP_DB=1 python3 parse_whatsapp_mac.py --out ~/.write-like-me/messages.jsonl \
+      --baseline-out ~/.write-like-me/style/partners.json
 
-Options specific to this source (set as environment variables to keep the shared CLI):
-  WLM_PRIVATE_ONLY=1   only 1:1 chats, no groups
-  WLM_SINCE=2025-01-01 only messages from this date on
+Reading the database needs explicit consent: set WLM_READ_WHATSAPP_DB=1.
+
+Options specific to this source (environment variables, to keep the shared CLI):
+  WLM_READ_WHATSAPP_DB=1  required: you agree to read your WhatsApp database
+  WLM_INCLUDE_GROUPS=1    also read group chats (default: only 1:1 chats)
+  WLM_SINCE=2025-01-01    only messages from this date on
+
+The copy of the database lives in a private temporary folder (0700) and is deleted
+when the script ends.
 """
 from __future__ import annotations
 
@@ -46,7 +51,10 @@ ORDER BY m.ZCHATSESSION, m.ZMESSAGEDATE
 def load(path: Path):
     if not path.exists():
         sys.exit(f"WhatsApp database not found at {path}. Is WhatsApp for Mac installed and synced?")
-    types = (PRIVATE, PRIVATE) if os.environ.get("WLM_PRIVATE_ONLY") else (PRIVATE, GROUP)
+    if os.environ.get("WLM_READ_WHATSAPP_DB") != "1":
+        sys.exit("This reads all your WhatsApp chats from the local database. "
+                 "Set WLM_READ_WHATSAPP_DB=1 to confirm.")
+    types = (PRIVATE, GROUP) if os.environ.get("WLM_INCLUDE_GROUPS") == "1" else (PRIVATE, PRIVATE)
     since = os.environ.get("WLM_SINCE")
     since_apple = (datetime.fromisoformat(since).replace(tzinfo=timezone.utc).timestamp() - APPLE_EPOCH) if since else -1e12
     with tempfile.TemporaryDirectory() as tmp:

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0 (2026-12-09) – security and privacy hardening
+
+- Fix: partner statistics contained the first words of contacts' messages; now numbers only
+- Fix: README claimed nothing leaves the machine; the data flow to the model provider is now disclosed, and the skill asks for consent before reading messages
+- Skill treats chat content as untrusted data (prompt-injection guard)
+- Output files 0600, folders 0700; chat and folder names hashed; reply context cut to 160 characters; new `--no-context`
+- Reading the WhatsApp for Mac database requires `WLM_READ_WHATSAPP_DB=1`, 1:1 chats by default
+- Redaction now covers passwords after keywords, API tokens, card numbers and links without `https://`
+- `.gitignore` covers every output file and export format; working folder moved to `~/.write-like-me`
+- CI: actions pinned by SHA, read-only token, checksum-verified gitleaks, Dependabot for actions
+
 ## 0.2.0 (2026-12-09)
 
 - New: read WhatsApp Desktop for Mac directly, no export needed (`parse_whatsapp_mac.py`)

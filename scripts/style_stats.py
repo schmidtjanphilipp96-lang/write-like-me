@@ -20,6 +20,9 @@ import re
 import statistics
 from collections import Counter
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 EMOJI = re.compile(
     "[\U0001F300-\U0001F3FA\U0001F400-\U0001FAFF\U00002600-\U000027BF\U0001F1E6-\U0001F1FF]"
@@ -99,6 +102,18 @@ def contrast(me: dict, others: dict) -> dict:
     return out
 
 
+BASELINE_KEYS = SCALARS + ["messages", "words_p90"]
+
+
+def baseline(msgs: list[dict]) -> dict:
+    """Partner statistics: numbers and emoji counts only. No words, no names, no text."""
+    full = compute(msgs)
+    out = {k: full[k] for k in BASELINE_KEYS if k in full}
+    out["top_emojis"] = full["top_emojis"]
+    out["message_endings"] = full["message_endings"]
+    return out
+
+
 def pick_examples(msgs: list[dict], k: int, seed: int) -> list[dict]:
     """Stratify by length so short and long replies are both represented."""
     pairs = [m for m in msgs if m.get("reply_to") and 2 <= len(m["text"]) <= 600]
@@ -125,7 +140,18 @@ def main(argv=None) -> int:
     ap.add_argument("--seed", type=int, default=7)
     args = ap.parse_args(argv)
 
-    msgs = [json.loads(line) for line in args.messages.open(encoding="utf-8") if line.strip()]
+    from common import private_files
+    private_files()
+    msgs, broken = [], 0
+    for line in args.messages.open(encoding="utf-8"):
+        if not line.strip():
+            continue
+        try:
+            msgs.append(json.loads(line))
+        except json.JSONDecodeError:
+            broken += 1  # never echo the line: it may contain private text
+    if broken:
+        print(f"Skipped {broken} unreadable lines.")
     msgs = [m for m in msgs if m.get("from_me", True)]
     if len(msgs) < 50:
         print(f"Warning: only {len(msgs)} own messages. Aim for 300+ for a stable profile.")

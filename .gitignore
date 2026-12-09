@@ -1,8 +1,19 @@
-# Your chats and everything derived from them stay local.
+# Your chats and everything derived from them must never be committed.
+# Recommended working folder is ~/.write-like-me (outside any repository).
+.write-like-me/
 exports/
-_chat.txt
-*.jsonl
-!tests/fixtures/*.jsonl
 style/
+_chat.txt
+*.txt
+!tests/fixtures/*.txt
+*.json
+!.claude-plugin/*.json
+!tests/fixtures/*.json
+*.jsonl
+*.sqlite
+*.sqlite-*
+*.db
+*.zip
+profile.md
 __pycache__/
 .DS_Store

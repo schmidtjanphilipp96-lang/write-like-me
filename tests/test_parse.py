@@ -7,8 +7,10 @@ ROOT = Path(__file__).resolve().parents[1]
 FIX = ROOT / "tests" / "fixtures"
 
 
-def run(*args):
-    return subprocess.run([sys.executable, "-I", *map(str, args)], capture_output=True, text=True, check=False)
+def run(*args, env=None):
+    import os
+    full_env = {**os.environ, **(env or {})}
+    return subprocess.run([sys.executable, "-I", *map(str, args)], capture_output=True, text=True, check=False, env=full_env)
 
 
 def test_ios_export(tmp_path):
@@ -88,7 +90,17 @@ def test_redaction():
     _s.path.insert(0, str(ROOT / "scripts"))
     from common import redact
     assert redact("IBAN DE89 3704 0044 0532 0130 00 bitte") == "IBAN <iban> bitte"
-    assert redact("Code ABCD1234EFGH") == "Code <code>"
+    assert redact("Code ABCD1234EFGH") == "Code <secret>"
+    assert redact("Gutschein ABCD1234EFGH") == "Gutschein <code>"
+    assert redact("pw hunter2") == "pw <secret>"
+    assert redact("Passwort: geheim") == "Passwort: <secret>"
+    assert redact("PIN 1234") == "PIN <secret>"
+    assert redact("das ist so ein code den ich mag") == "das ist so ein code den ich mag"
+    assert redact("www.x.de/secret") == "<link>"
+    assert redact("schau auf example.com/abc") == "schau auf <link>"
+    assert redact("key ghp_abcdefghij1234") == "key <secret>"
+    assert redact("4111 1111 1111 1111") == "<card>"
+    assert redact("ich komme um 19:30") == "ich komme um 19:30"
     assert redact("ruf an: +49 170 1234567") == "ruf an: <phone>"
     assert redact("um 18 Uhr am HBF") == "um 18 Uhr am HBF"
 
@@ -113,6 +125,8 @@ def test_whatsapp_mac_db(tmp_path):
     con.commit(); con.close()
     out = tmp_path / "m.jsonl"
     r = run(ROOT / "scripts/parse_whatsapp_mac.py", db, "--out", out)
+    assert r.returncode != 0 and "WLM_READ_WHATSAPP_DB" in r.stderr  # no consent, no read
+    r = run(ROOT / "scripts/parse_whatsapp_mac.py", db, "--out", out, env={"WLM_READ_WHATSAPP_DB": "1"})
     assert r.returncode == 0, r.stderr
     msgs = [json.loads(l) for l in out.read_text().splitlines()]
     assert [m["text"] for m in msgs] == ["jo bin dabei", "antwort viel spaeter"]
@@ -121,3 +135,37 @@ def test_whatsapp_mac_db(tmp_path):
     assert "ts" not in msgs[0]
     assert msgs[0]["date"] == "2026-05-09"
     assert "Max Muster" not in out.read_text()
+
+
+def test_privacy_guarantees(tmp_path):
+    """The promises in README and SECURITY.md, enforced."""
+    import stat
+    long_msg = "Hallo Petra Schmidt, " + "x" * 400
+    chat = tmp_path / "Petra Schmidt"
+    chat.mkdir()
+    (chat / "_chat.txt").write_text(
+        f"[01.12.26, 10:00:00] Petra Schmidt: {long_msg}\n"
+        "[01.12.26, 10:01:00] Alex Beispiel: jo passt\n"
+        "[01.12.26, 10:02:00] Petra Schmidt: Hallo Petra nochmal\n", encoding="utf-8")
+    out, base = tmp_path / "o" / "m.jsonl", tmp_path / "o" / "partners.json"
+    r = run(ROOT / "scripts/parse_whatsapp.py", chat / "_chat.txt", "--me", "Alex Beispiel",
+            "--out", out, "--baseline-out", base)
+    assert r.returncode == 0, r.stderr
+    # 1. Partner baseline: numbers and emojis only, no words from partner messages.
+    b = base.read_text()
+    for word in ("Hallo", "Petra", "Schmidt", "nochmal"):
+        assert word not in b
+    assert "top_openers" not in b and "laughter" not in b
+    # 2. Contact names do not leak through folder names.
+    m = json.loads(out.read_text().splitlines()[0])
+    assert "Petra" not in m["chat"]
+    # 3. Reply context is truncated.
+    assert len(m["reply_to"]) <= 160
+    # 4. Files are private to the user.
+    for f in (out, base):
+        assert stat.S_IMODE(f.stat().st_mode) == 0o600, oct(f.stat().st_mode)
+    # 5. --no-context keeps no text from other people at all.
+    r = run(ROOT / "scripts/parse_whatsapp.py", chat / "_chat.txt", "--me", "Alex Beispiel", "--out", out, "--no-context")
+    assert "Petra" not in out.read_text()
+    r = run(ROOT / "scripts/style_stats.py", out, "--outdir", tmp_path / "style")
+    assert stat.S_IMODE((tmp_path / "style/stats.json").stat().st_mode) == 0o600
