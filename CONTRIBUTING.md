@@ -13,7 +13,7 @@ Thanks for helping. The most useful contributions right now:
 
 - **No real messages in the repo.** Fixtures use invented names and text. Review your diff for
   phone numbers, emails and names before opening a PR.
-- **No dependencies** in `scripts/`. Python standard library only, Python 3.9+.
+- **No dependencies** in `scripts/`. Python standard library only, Python 3.10+.
 - Run `pytest -q tests` before you push. CI runs the same.
 - Small PRs are merged faster than large ones.
 

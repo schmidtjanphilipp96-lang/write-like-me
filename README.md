@@ -44,7 +44,7 @@ The approach and why it works: [docs/best-practices.md](docs/best-practices.md).
 
 Then in Claude Code: *"Build my style profile from my WhatsApp exports"*.
 
-Without Claude Code, the scripts work on their own (Python 3.9+, no dependencies):
+Without Claude Code, the scripts work on their own (Python 3.10+, no dependencies):
 
 ```bash
 python3 scripts/parse_whatsapp.py exports/*/_chat.txt --list-authors
