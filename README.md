@@ -16,8 +16,9 @@ Claude: jo bin dabei 👍
 
 ## How it works
 
-1. **Export** a few WhatsApp chats ("Export chat" → "Without media") or your Telegram data
-   (Telegram Desktop → Export → JSON).
+1. **Read your chats.** On a Mac with WhatsApp Desktop, no export is needed: the plugin reads a
+   copy of the local database. Otherwise export WhatsApp chats ("Export chat" → "Without media")
+   or your Telegram data (Telegram Desktop → Export → JSON).
 2. **Parse** them. Only *your* messages are kept; links, emails, phone numbers and IBANs are
    redacted; other people's names are dropped.
 3. **Measure** your habits: message length, emojis, how you end messages, lowercase, questions,
@@ -47,6 +48,10 @@ Then in Claude Code: *"Build my style profile from my WhatsApp exports"*.
 Without Claude Code, the scripts work on their own (Python 3.10+, no dependencies):
 
 ```bash
+# Mac with WhatsApp Desktop: no export needed (only 1:1 chats)
+WLM_PRIVATE_ONLY=1 python3 scripts/parse_whatsapp_mac.py --out messages.jsonl --baseline-out partners.json
+
+# Exported chats
 python3 scripts/parse_whatsapp.py exports/*/_chat.txt --list-authors
 python3 scripts/parse_whatsapp.py exports/*/_chat.txt --me "Your Name" --out messages.jsonl --baseline-out partners.json
 python3 scripts/style_stats.py messages.jsonl --outdir style/ --baseline partners.json
@@ -62,9 +67,17 @@ Telegram: same flags with `scripts/parse_telegram.py result.json`.
 - Only build a profile of yourself. Building one of another person from their messages without
   their consent is not what this tool is for.
 
+## Tested on real data
+
+Developed against one maintainer's own WhatsApp history: 20,481 own messages from 1:1 chats,
+parsed and measured in under one second. That run found and fixed four bugs no synthetic test
+caught (skin-tone emojis counted twice, IBANs eaten by the phone-number rule, voucher codes not
+redacted, replies paired with messages they did not answer). Replies now only count as a pair
+when they follow within 30 minutes.
+
 ## Supported formats
 
-WhatsApp iOS and Android exports in German and English date formats (`[09.12.26, 14:03:11] Name: …`,
+WhatsApp Desktop for Mac (local database, no export). WhatsApp iOS and Android exports in German and English date formats (`[09.12.26, 14:03:11] Name: …`,
 `09.12.26, 14:03 - Name: …`, `12/9/26, 2:03 PM - Name: …`). Other locales: open an issue with
 an anonymised sample line.
 Telegram Desktop JSON exports (single chat or full account).

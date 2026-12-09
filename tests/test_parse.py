@@ -68,3 +68,56 @@ def test_telegram_export(tmp_path):
     assert [m["text"] for m in msgs] == ["safe 20 uhr 🍕", "<link>"]
     assert msgs[0]["reply_to"] == "Pizza heute?"
     assert "Sam Sample" not in out.read_text()
+
+
+def test_stats_endings_and_modifiers(tmp_path):
+    msgs = tmp_path / "m.jsonl"
+    rows = [{"text": "super 👍🏻", "from_me": True}, {"text": "ok.", "from_me": True},
+            {"text": "kommst du?", "from_me": True}, {"text": "schau mal <link>", "from_me": True}]
+    msgs.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows))
+    r = run(ROOT / "scripts/style_stats.py", msgs, "--outdir", tmp_path / "style")
+    assert r.returncode == 0, r.stderr
+    st = json.loads((tmp_path / "style/stats.json").read_text())
+    assert dict(st["top_emojis"]) == {"👍": 1}  # skin tone not counted separately
+    assert st["message_endings"] == {"emoji": 25.0, "full stop": 25.0, "question mark": 25.0, "no punctuation": 25.0}
+    assert all("link" not in o for o, _ in st["top_openers"])
+
+
+def test_redaction():
+    import sys as _s
+    _s.path.insert(0, str(ROOT / "scripts"))
+    from common import redact
+    assert redact("IBAN DE89 3704 0044 0532 0130 00 bitte") == "IBAN <iban> bitte"
+    assert redact("Code ABCD1234EFGH") == "Code <code>"
+    assert redact("ruf an: +49 170 1234567") == "ruf an: <phone>"
+    assert redact("um 18 Uhr am HBF") == "um 18 Uhr am HBF"
+
+
+def test_whatsapp_mac_db(tmp_path):
+    import sqlite3
+    db = tmp_path / "ChatStorage.sqlite"
+    con = sqlite3.connect(db)
+    con.executescript("""
+    CREATE TABLE ZWACHATSESSION (Z_PK INTEGER PRIMARY KEY, ZSESSIONTYPE INTEGER, ZPARTNERNAME TEXT);
+    CREATE TABLE ZWAGROUPMEMBER (Z_PK INTEGER PRIMARY KEY, ZCONTACTNAME TEXT, ZFIRSTNAME TEXT);
+    CREATE TABLE ZWAMESSAGE (Z_PK INTEGER PRIMARY KEY, ZISFROMME INTEGER, ZTEXT TEXT, ZMESSAGEDATE REAL,
+        ZCHATSESSION INTEGER, ZMESSAGETYPE INTEGER, ZGROUPMEMBER INTEGER, ZPUSHNAME TEXT);
+    INSERT INTO ZWACHATSESSION VALUES (1, 0, 'Max Muster'), (2, 3, 'Status');
+    INSERT INTO ZWAMESSAGE VALUES (1, 0, 'Kino heute?', 800000000, 1, 0, NULL, NULL);
+    INSERT INTO ZWAMESSAGE VALUES (2, 1, 'jo bin dabei', 800000060, 1, 0, NULL, NULL);
+    INSERT INTO ZWAMESSAGE VALUES (3, 1, NULL, 800000070, 1, 1, NULL, NULL);
+    INSERT INTO ZWAMESSAGE VALUES (4, 1, 'status update', 800000080, 2, 0, NULL, NULL);
+    INSERT INTO ZWAMESSAGE VALUES (5, 0, 'und morgen?', 800000100, 1, 0, NULL, NULL);
+    INSERT INTO ZWAMESSAGE VALUES (6, 1, 'antwort viel spaeter', 800090000, 1, 0, NULL, NULL);
+    """)
+    con.commit(); con.close()
+    out = tmp_path / "m.jsonl"
+    r = run(ROOT / "scripts/parse_whatsapp_mac.py", db, "--out", out)
+    assert r.returncode == 0, r.stderr
+    msgs = [json.loads(l) for l in out.read_text().splitlines()]
+    assert [m["text"] for m in msgs] == ["jo bin dabei", "antwort viel spaeter"]
+    assert msgs[0]["reply_to"] == "Kino heute?"
+    assert "reply_to" not in msgs[1]  # 25 h later is not a reply
+    assert "ts" not in msgs[0]
+    assert msgs[0]["date"] == "2026-05-09"
+    assert "Max Muster" not in out.read_text()

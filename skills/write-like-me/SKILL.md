@@ -25,7 +25,11 @@ Scripts live next to this skill in `${CLAUDE_PLUGIN_ROOT}/scripts/` (or `scripts
 
 ## Mode 1: Build the profile
 
-1. **Exports.** If `exports/` is empty, tell the user how to export: chat → ⋮ / contact name →
+1. **Source.** On macOS, first check for WhatsApp Desktop's database
+   (`~/Library/Group Containers/group.net.whatsapp.WhatsApp.shared/ChatStorage.sqlite`). If it
+   exists, ask the user once whether to read it, then run
+   `WLM_PRIVATE_ONLY=1 python3 scripts/parse_whatsapp_mac.py --out messages.jsonl --baseline-out style/partners.json`
+   (author is always "Me") and skip to step 4. Otherwise, if `exports/` is empty, tell the user how to export: chat → ⋮ / contact name →
    "Export chat" → "Without media", unzip into `exports/<chat-name>/`. Recommend 5–10 chats with
    different people (friends, family, work) and 300+ own messages in total. Group chats work too.
 2. **Find the name.** `python3 scripts/parse_whatsapp.py exports/*/_chat.txt --list-authors` and

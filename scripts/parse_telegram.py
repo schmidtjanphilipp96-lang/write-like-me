@@ -45,7 +45,10 @@ def load(path: Path):
             if any(k in m for k in ("photo", "file", "sticker_emoji", "media_type")) and not flatten(m.get("text", "")):
                 continue
             date, _, time = m.get("date", "").partition("T")
-            yield {"date": date, "time": time, "author": m.get("from") or "", "text": flatten(m.get("text", "")), "chat": name}
+            msg = {"date": date, "time": time, "author": m.get("from") or "", "text": flatten(m.get("text", "")), "chat": name}
+            if m.get("date_unixtime"):
+                msg["ts"] = int(m["date_unixtime"])
+            yield msg
 
 
 if __name__ == "__main__":

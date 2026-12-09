@@ -22,8 +22,11 @@ from collections import Counter
 from pathlib import Path
 
 EMOJI = re.compile(
-    "[\U0001F300-\U0001FAFF\U00002600-\U000027BF\U0001F1E6-\U0001F1FF❤✌✅]"
+    "[\U0001F300-\U0001F3FA\U0001F400-\U0001FAFF\U00002600-\U000027BF\U0001F1E6-\U0001F1FF]"
 )
+# Skin tones, variation selectors and joiners belong to the emoji before them.
+MODIFIERS = re.compile("[\U0001F3FB-\U0001F3FF\uFE0E\uFE0F\u200D]")
+PLACEHOLDER = re.compile(r"<(link|email|phone|iban|code)>")
 WORD = re.compile(r"\w+", re.UNICODE)
 
 
@@ -32,19 +35,31 @@ def pct(n: int, total: int) -> float:
 
 
 def first_words(text: str, n: int = 2) -> str:
-    return " ".join(WORD.findall(text.lower())[:n])
+    return " ".join(WORD.findall(PLACEHOLDER.sub("", text).lower())[:n])
+
+
+def ending(text: str) -> str:
+    """How a message ends: punctuation mark, emoji, or no punctuation at all."""
+    t = MODIFIERS.sub("", PLACEHOLDER.sub("", text)).rstrip()
+    if not t:
+        return "other"
+    last = t[-1]
+    if EMOJI.match(last):
+        return "emoji"
+    if last in ".?!":
+        return {".": "full stop", "?": "question mark", "!": "exclamation mark"}[last]
+    if last.isalnum():
+        return "no punctuation"
+    return "other"
 
 
 def compute(msgs: list[dict]) -> dict:
-    texts = [m["text"] for m in msgs]
+    texts = [MODIFIERS.sub("", m["text"]) for m in msgs]
     total = len(texts)
     words = [len(WORD.findall(t)) for t in texts]
     emojis = Counter(e for t in texts for e in EMOJI.findall(t))
-    endings = Counter(
-        "emoji" if EMOJI.search(t[-2:]) else (t.rstrip()[-1] if t.rstrip() else "")
-        for t in texts
-    )
-    openers = Counter(first_words(t) for t in texts if WORD.search(t))
+    endings = Counter(ending(t) for t in texts)
+    openers = Counter(w for w in (first_words(t) for t in texts) if w)
     lower_start = sum(1 for t in texts if t[:1].islower())
     multi_line = sum(1 for t in texts if "\n" in t)
     laughs = Counter(m.group(0).lower() for t in texts for m in re.finditer(r"\b(?:ha){2,}\b|\bhehe+\b|\blol\b|\bxd\b", t, re.I))
@@ -56,7 +71,7 @@ def compute(msgs: list[dict]) -> dict:
         "share_one_liner_under_6_words": pct(sum(w < 6 for w in words), total),
         "emojis_per_message": round(sum(emojis.values()) / total, 2) if total else 0,
         "top_emojis": emojis.most_common(10),
-        "message_endings": {k or "(empty)": pct(v, total) for k, v in endings.most_common(8)},
+        "message_endings": {k: pct(v, total) for k, v in endings.most_common()},
         "share_starting_lowercase": pct(lower_start, total),
         "share_multi_line": pct(multi_line, total),
         "share_question": pct(sum("?" in t for t in texts), total),
