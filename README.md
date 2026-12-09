@@ -15,10 +15,18 @@ Claude: jo bin dabei 👍
 1. **Export** a few WhatsApp chats ("Export chat" → "Without media").
 2. **Parse** them. Only *your* messages are kept; links, emails, phone numbers and IBANs are
    redacted; other people's names are dropped.
-3. **Measure** your habits: message length, emojis, how you end messages, lowercase, questions.
+3. **Measure** your habits: message length, emojis, how you end messages, lowercase, questions,
+   and what sets you apart from the people you write with (partners only as numbers, never text).
 4. **Profile.** Claude reads your real messages and writes a style profile with numbers, quoted
    evidence and a few-shot set. You correct it.
 5. **Draft.** Ask Claude to write anything "like me".
+
+## Why not fine-tuning?
+
+Projects like [WeClone](https://github.com/xming521/WeClone) fine-tune a model on your chats.
+That gives a strong clone but needs a GPU, hours of setup and a model you have to host.
+write-like-me takes the other route: no training, no dependencies, works inside Claude Code
+in five minutes, and the profile is a readable file you can correct by hand.
 
 The approach and why it works: [docs/best-practices.md](docs/best-practices.md).
 
@@ -35,8 +43,8 @@ Without Claude Code, the scripts work on their own (Python 3.9+, no dependencies
 
 ```bash
 python3 scripts/parse_whatsapp.py exports/*/_chat.txt --list-authors
-python3 scripts/parse_whatsapp.py exports/*/_chat.txt --me "Your Name" --out messages.jsonl
-python3 scripts/style_stats.py messages.jsonl --outdir style/
+python3 scripts/parse_whatsapp.py exports/*/_chat.txt --me "Your Name" --out messages.jsonl --baseline-out partners.json
+python3 scripts/style_stats.py messages.jsonl --outdir style/ --baseline partners.json
 ```
 
 ## Privacy

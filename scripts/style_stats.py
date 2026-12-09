@@ -66,6 +66,24 @@ def compute(msgs: list[dict]) -> dict:
     }
 
 
+SCALARS = ["words_median", "share_one_liner_under_6_words", "emojis_per_message", "share_starting_lowercase",
+           "share_multi_line", "share_question", "share_exclamation"]
+
+
+def contrast(me: dict, others: dict) -> dict:
+    """What sets you apart from the people you write with. Only these traits are style;
+    everything you share with your partners is just how the chat medium works."""
+    out = {}
+    for key in SCALARS:
+        a, b = me.get(key, 0), others.get(key, 0)
+        if b and (a / b >= 1.5 or a / b <= 0.67) or (not b and a):
+            out[key] = {"you": a, "partners": b}
+    mine = {e for e, _ in me.get("top_emojis", [])}
+    theirs = {e for e, _ in others.get("top_emojis", [])}
+    out["emojis_only_you_use"] = sorted(mine - theirs)
+    return out
+
+
 def pick_examples(msgs: list[dict], k: int, seed: int) -> list[dict]:
     """Stratify by length so short and long replies are both represented."""
     pairs = [m for m in msgs if m.get("reply_to") and 2 <= len(m["text"]) <= 600]
@@ -88,6 +106,7 @@ def main(argv=None) -> int:
     ap.add_argument("messages", type=Path)
     ap.add_argument("--outdir", type=Path, default=Path("style"))
     ap.add_argument("--examples", type=int, default=40)
+    ap.add_argument("--baseline", type=Path, help="partner stats from parse_whatsapp.py --baseline-out")
     ap.add_argument("--seed", type=int, default=7)
     args = ap.parse_args(argv)
 
@@ -98,6 +117,8 @@ def main(argv=None) -> int:
 
     args.outdir.mkdir(parents=True, exist_ok=True)
     stats = compute(msgs)
+    if args.baseline and args.baseline.exists():
+        stats["distinctive_vs_partners"] = contrast(stats, json.loads(args.baseline.read_text(encoding="utf-8")))
     (args.outdir / "stats.json").write_text(json.dumps(stats, ensure_ascii=False, indent=2), encoding="utf-8")
     examples = pick_examples(msgs, args.examples, args.seed)
     with (args.outdir / "examples.jsonl").open("w", encoding="utf-8") as fh:

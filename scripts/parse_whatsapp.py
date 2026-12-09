@@ -89,6 +89,9 @@ def main(argv=None) -> int:
     ap.add_argument("--me", help="your display name exactly as it appears in the export")
     ap.add_argument("--out", type=Path, help="output JSONL (default: stdout)")
     ap.add_argument("--list-authors", action="store_true", help="print authors with message counts and exit")
+    ap.add_argument("--baseline-out", type=Path,
+                    help="write aggregated stats of your chat partners (numbers only, no text) "
+                         "so style_stats.py can show what is distinctive about you")
     ap.add_argument("--keep-raw", action="store_true", help="do not redact links, emails, phone numbers, IBANs")
     args = ap.parse_args(argv)
 
@@ -111,6 +114,12 @@ def main(argv=None) -> int:
     if args.me not in authors:
         print(f"Name {args.me!r} not found. Authors: {sorted(authors)}", file=sys.stderr)
         return 2
+
+    if args.baseline_out:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from style_stats import compute  # noqa: E402
+        others = [m for m in messages if m["author"] != args.me]
+        args.baseline_out.write_text(json.dumps(compute(others), ensure_ascii=False, indent=2), encoding="utf-8")
 
     out = args.out.open("w", encoding="utf-8") if args.out else sys.stdout
     try:

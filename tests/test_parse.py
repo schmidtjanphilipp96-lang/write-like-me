@@ -46,3 +46,15 @@ def test_stats(tmp_path):
     assert stats["messages"] == 4
     assert stats["share_starting_lowercase"] == 100.0
     assert (tmp_path / "style/examples.jsonl").read_text().strip()
+
+
+def test_baseline_contrast(tmp_path):
+    msgs, base = tmp_path / "m.jsonl", tmp_path / "base.json"
+    r = run(ROOT / "scripts/parse_whatsapp.py", FIX / "ios_chat.txt", "--me", "Alex Beispiel", "--out", msgs, "--baseline-out", base)
+    assert r.returncode == 0, r.stderr
+    assert "Max Muster" not in base.read_text() and "Training" not in base.read_text()  # numbers only
+    r = run(ROOT / "scripts/style_stats.py", msgs, "--outdir", tmp_path / "style", "--baseline", base)
+    assert r.returncode == 0, r.stderr
+    d = json.loads((tmp_path / "style/stats.json").read_text())["distinctive_vs_partners"]
+    assert d["share_starting_lowercase"]["you"] == 100.0
+    assert "😂" in d["emojis_only_you_use"]

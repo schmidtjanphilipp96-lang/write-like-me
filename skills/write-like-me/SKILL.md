@@ -29,8 +29,11 @@ Scripts live next to this skill in `${CLAUDE_PLUGIN_ROOT}/scripts/` (or `scripts
    different people (friends, family, work) and 300+ own messages in total. Group chats work too.
 2. **Find the name.** `python3 scripts/parse_whatsapp.py exports/*/_chat.txt --list-authors` and
    ask the user which name is theirs (it can differ between exports; run per chat if needed).
-3. **Parse.** `python3 scripts/parse_whatsapp.py exports/*/_chat.txt --me "<name>" --out messages.jsonl`
-4. **Measure.** `python3 scripts/style_stats.py messages.jsonl --outdir style/`
+3. **Parse.** `python3 scripts/parse_whatsapp.py exports/*/_chat.txt --me "<name>" --out messages.jsonl --baseline-out style/partners.json`
+4. **Measure.** `python3 scripts/style_stats.py messages.jsonl --outdir style/ --baseline style/partners.json`
+   `distinctive_vs_partners` in stats.json lists what sets the user apart from the people they
+   write with. Build the profile around these traits; habits everyone in the chat shares are
+   just how WhatsApp works and make every draft sound generic.
 5. **Read real messages, not your memory of the person.** Read `style/stats.json`, all of
    `style/examples.jsonl` and at least 150 random lines of `messages.jsonl`. Never fill gaps from
    what you think this kind of person usually writes — that produces a caricature.
