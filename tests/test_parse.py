@@ -58,3 +58,13 @@ def test_baseline_contrast(tmp_path):
     d = json.loads((tmp_path / "style/stats.json").read_text())["distinctive_vs_partners"]
     assert d["share_starting_lowercase"]["you"] == 100.0
     assert "😂" in d["emojis_only_you_use"]
+
+
+def test_telegram_export(tmp_path):
+    out = tmp_path / "m.jsonl"
+    r = run(ROOT / "scripts/parse_telegram.py", FIX / "telegram_result.json", "--me", "Alex Beispiel", "--out", out)
+    assert r.returncode == 0, r.stderr
+    msgs = [json.loads(l) for l in out.read_text().splitlines()]
+    assert [m["text"] for m in msgs] == ["safe 20 uhr 🍕", "<link>"]
+    assert msgs[0]["reply_to"] == "Pizza heute?"
+    assert "Sam Sample" not in out.read_text()

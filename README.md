@@ -1,6 +1,10 @@
 # write-like-me
 
-**Claude learns how you write from your own WhatsApp chats and drafts messages that sound like you.**
+**Claude learns how you write from your own WhatsApp or Telegram chats and drafts messages that sound like you.**
+
+[![test](https://github.com/schmidtjanphilipp96-lang/write-like-me/actions/workflows/test.yml/badge.svg)](https://github.com/schmidtjanphilipp96-lang/write-like-me/actions/workflows/test.yml)
+![license](https://img.shields.io/badge/license-MIT-blue)
+![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
 
 Runs locally. Your chats never leave your machine. No API key, no account, no upload.
 
@@ -12,7 +16,8 @@ Claude: jo bin dabei 👍
 
 ## How it works
 
-1. **Export** a few WhatsApp chats ("Export chat" → "Without media").
+1. **Export** a few WhatsApp chats ("Export chat" → "Without media") or your Telegram data
+   (Telegram Desktop → Export → JSON).
 2. **Parse** them. Only *your* messages are kept; links, emails, phone numbers and IBANs are
    redacted; other people's names are dropped.
 3. **Measure** your habits: message length, emojis, how you end messages, lowercase, questions,
@@ -32,9 +37,9 @@ The approach and why it works: [docs/best-practices.md](docs/best-practices.md).
 
 ## Install (Claude Code)
 
-```bash
-git clone https://github.com/schmidtjanphilipp96-lang/write-like-me
-claude plugin install ./write-like-me
+```
+/plugin marketplace add schmidtjanphilipp96-lang/write-like-me
+/plugin install write-like-me@write-like-me
 ```
 
 Then in Claude Code: *"Build my style profile from my WhatsApp exports"*.
@@ -47,6 +52,8 @@ python3 scripts/parse_whatsapp.py exports/*/_chat.txt --me "Your Name" --out mes
 python3 scripts/style_stats.py messages.jsonl --outdir style/ --baseline partners.json
 ```
 
+Telegram: same flags with `scripts/parse_telegram.py result.json`.
+
 ## Privacy
 
 - Everything stays on your machine. `.gitignore` excludes exports and everything derived from them.
@@ -57,14 +64,15 @@ python3 scripts/style_stats.py messages.jsonl --outdir style/ --baseline partner
 
 ## Supported formats
 
-iOS and Android exports in German and English date formats (`[09.12.26, 14:03:11] Name: …`,
+WhatsApp iOS and Android exports in German and English date formats (`[09.12.26, 14:03:11] Name: …`,
 `09.12.26, 14:03 - Name: …`, `12/9/26, 2:03 PM - Name: …`). Other locales: open an issue with
 an anonymised sample line.
+Telegram Desktop JSON exports (single chat or full account).
 
 ## Contributing
 
-Issues and pull requests welcome, especially parsers for more export locales and evaluations
-that show where drafts still miss.
+Parsers for more messengers and locales are the easiest way in; see [CONTRIBUTING.md](CONTRIBUTING.md)
+and the issues labelled `good first issue`.
 
 ## License
 

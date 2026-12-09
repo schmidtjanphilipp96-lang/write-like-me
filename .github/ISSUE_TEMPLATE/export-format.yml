@@ -1,0 +1,20 @@
+name: Export format not recognised
+description: Your WhatsApp or Telegram export is not parsed (other language, date format, app version)
+labels: ["parser", "good first issue"]
+body:
+  - type: input
+    id: app
+    attributes:
+      label: App, platform and language
+      placeholder: "WhatsApp 2.26.x, Android, Spanish"
+    validations:
+      required: true
+  - type: textarea
+    id: lines
+    attributes:
+      label: Three anonymised sample lines
+      description: Replace names and content with placeholders. Never paste real messages.
+      render: text
+      placeholder: "[09/12/2026, 14:03:11] Name A: text"
+    validations:
+      required: true

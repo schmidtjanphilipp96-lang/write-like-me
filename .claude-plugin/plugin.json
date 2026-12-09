@@ -1,7 +1,9 @@
 {
   "name": "write-like-me",
   "version": "0.1.0",
-  "description": "Claude learns how you write from your own WhatsApp exports and drafts messages in your voice. Runs locally.",
+  "description": "Claude learns how you write from your own WhatsApp or Telegram exports and drafts messages in your voice. Runs locally.",
   "license": "MIT",
-  "keywords": ["style", "whatsapp", "writing", "voice", "few-shot"]
+  "author": {"name": "dualo", "url": "https://dualo.ai"},
+  "repository": "https://github.com/schmidtjanphilipp96-lang/write-like-me",
+  "keywords": ["style", "whatsapp", "telegram", "writing", "voice", "few-shot"]
 }

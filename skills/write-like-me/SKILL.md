@@ -1,6 +1,6 @@
 ---
 name: write-like-me
-description: Learns how the user writes from their own exported WhatsApp chats and then drafts messages in that voice. Use when the user asks to "write like me", "answer this in my style", "draft a reply that sounds like me", wants to build or refresh their style profile from WhatsApp exports, or asks why a draft does not sound like them.
+description: Learns how the user writes from their own exported WhatsApp or Telegram chats and then drafts messages in that voice. Use when the user asks to "write like me", "answer this in my style", "draft a reply that sounds like me", wants to build or refresh their style profile from WhatsApp exports, or asks why a draft does not sound like them.
 ---
 
 # Write like me
@@ -15,6 +15,7 @@ Default working folder: `~/.write-like-me/` (ask once if the user wants another 
 | File | Made by | Content |
 |---|---|---|
 | `exports/*/_chat.txt` | user | WhatsApp exports ("Export chat" → "Without media") |
+| `exports/*.json` | user | Telegram Desktop export (`result.json`, JSON format, no media); use `parse_telegram.py` with the same flags |
 | `messages.jsonl` | `parse_whatsapp.py` | only the user's messages, redacted, plus the message they replied to |
 | `style/stats.json` | `style_stats.py` | measured habits |
 | `style/examples.jsonl` | `style_stats.py` | real reply pairs for few-shots |

@@ -1,0 +1,16 @@
+name: Drafts do not sound like me
+description: The profile or the drafts miss something about how you write
+labels: ["style-quality"]
+body:
+  - type: textarea
+    id: miss
+    attributes:
+      label: What is off?
+      description: e.g. too long, wrong emojis, too formal, repeats the same opener. Describe it; do not paste private messages.
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model used
+      placeholder: "Claude Opus / Sonnet / Haiku"
