@@ -33,7 +33,7 @@ The approach and why it works: [docs/best-practices.md](docs/best-practices.md).
 ## Install (Claude Code)
 
 ```bash
-git clone https://github.com/<owner>/write-like-me
+git clone https://github.com/schmidtjanphilipp96-lang/write-like-me
 claude plugin install ./write-like-me
 ```
 
