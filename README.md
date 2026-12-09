@@ -10,11 +10,7 @@ The scripts run locally and make no network calls. Claude then reads a sample of
 to write the profile, like any file it reads, so that sample goes to your model provider.
 No upload anywhere else, no API key, no account. Details: [Privacy](#privacy).
 
-```
-You:    Answer this like I would: "Hey, are you coming to the barbecue on Saturday?"
-Claude: jo bin dabei 👍
-        bring ich was mit?
-```
+![write-like-me demo: profile from WhatsApp, then a draft in your voice](docs/demo.svg)
 
 ## How it works
 

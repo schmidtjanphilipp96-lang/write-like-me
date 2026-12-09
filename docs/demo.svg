@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="370" viewBox="0 0 860 370" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="15">
+<rect width="860" height="370" rx="10" fill="#0d1117"/>
+<circle cx="22" cy="20" r="6" fill="#ff5f56"/><circle cx="42" cy="20" r="6" fill="#ffbd2e"/><circle cx="62" cy="20" r="6" fill="#27c93f"/>
+<text x="430" y="25" fill="#8b949e" text-anchor="middle" font-size="13">claude · write-like-me (invented example)</text>
+<text x="24" y="65" fill="#7ee787">&gt; Build my style profile from my WhatsApp chats</text>
+<text x="24" y="95" fill="#c9d1d9">May I read a temporary copy of your WhatsApp database (1:1 chats only)?</text>
+<text x="24" y="125" fill="#7ee787">&gt; yes</text>
+<text x="24" y="155" fill="#8b949e">8,912 messages parsed, 4,377 from you written.</text>
+<text x="24" y="185" fill="#8b949e">median 6 words · 58 % without punctuation · 0.3 emojis per message</text>
+<text x="24" y="215" fill="#8b949e">only you use: 🙌 🤙   ·   partners write multi-line 3× as often</text>
+<text x="24" y="245" fill="#c9d1d9">Profile written to ~/.write-like-me/style/profile.md. Does this sound like you?</text>
+<text x="24" y="275" fill="#7ee787">&gt; Answer like me: &quot;Kommst du Samstag mit zum Grillen?&quot;</text>
+<text x="24" y="305" fill="#79c0ff">  jo bin dabei</text>
+<text x="24" y="335" fill="#79c0ff">  soll ich was mitbringen?</text>
+</svg>
