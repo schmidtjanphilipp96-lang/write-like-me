@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Parse a WhatsApp chat export (_chat.txt) into JSONL.
 
-Runs fully offline. Nothing leaves your machine.
+Runs fully offline and makes no network calls.
 
 Supports the common export formats:
   iOS:      [09.12.26, 14:03:11] Name: text
