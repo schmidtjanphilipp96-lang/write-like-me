@@ -1,15 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="860" height="370" viewBox="0 0 860 370" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="15">
-<rect width="860" height="370" rx="10" fill="#0d1117"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="450" viewBox="0 0 820 450" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="15">
+<style>@keyframes s0{0%,0.00%{opacity:0}1.22%,96%{opacity:1}100%{opacity:0}}@keyframes s1{0%,4.49%{opacity:0}5.71%,96%{opacity:1}100%{opacity:0}}@keyframes s2{0%,8.98%{opacity:0}10.20%,96%{opacity:1}100%{opacity:0}}@keyframes s3{0%,13.47%{opacity:0}14.69%,96%{opacity:1}100%{opacity:0}}@keyframes s4{0%,17.96%{opacity:0}19.18%,96%{opacity:1}100%{opacity:0}}@keyframes s5{0%,22.45%{opacity:0}23.67%,96%{opacity:1}100%{opacity:0}}@keyframes s6{0%,26.94%{opacity:0}28.16%,96%{opacity:1}100%{opacity:0}}@keyframes s7{0%,31.43%{opacity:0}32.65%,96%{opacity:1}100%{opacity:0}}@keyframes s8{0%,35.92%{opacity:0}37.14%,96%{opacity:1}100%{opacity:0}}@keyframes s9{0%,40.41%{opacity:0}41.63%,96%{opacity:1}100%{opacity:0}}@keyframes s10{0%,44.90%{opacity:0}46.12%,96%{opacity:1}100%{opacity:0}}@keyframes s11{0%,49.39%{opacity:0}50.61%,96%{opacity:1}100%{opacity:0}}@keyframes s12{0%,53.88%{opacity:0}55.10%,96%{opacity:1}100%{opacity:0}}@keyframes s13{0%,58.37%{opacity:0}59.59%,96%{opacity:1}100%{opacity:0}}@keyframes s14{0%,62.86%{opacity:0}64.08%,96%{opacity:1}100%{opacity:0}}.l0{opacity:0;animation:s0 12.2s linear infinite}.l1{opacity:0;animation:s1 12.2s linear infinite}.l2{opacity:0;animation:s2 12.2s linear infinite}.l3{opacity:0;animation:s3 12.2s linear infinite}.l4{opacity:0;animation:s4 12.2s linear infinite}.l5{opacity:0;animation:s5 12.2s linear infinite}.l6{opacity:0;animation:s6 12.2s linear infinite}.l7{opacity:0;animation:s7 12.2s linear infinite}.l8{opacity:0;animation:s8 12.2s linear infinite}.l9{opacity:0;animation:s9 12.2s linear infinite}.l10{opacity:0;animation:s10 12.2s linear infinite}.l11{opacity:0;animation:s11 12.2s linear infinite}.l12{opacity:0;animation:s12 12.2s linear infinite}.l13{opacity:0;animation:s13 12.2s linear infinite}.l14{opacity:0;animation:s14 12.2s linear infinite}</style>
+<rect width="820" height="450" rx="10" fill="#0d1117"/>
 <circle cx="22" cy="20" r="6" fill="#ff5f56"/><circle cx="42" cy="20" r="6" fill="#ffbd2e"/><circle cx="62" cy="20" r="6" fill="#27c93f"/>
-<text x="430" y="25" fill="#8b949e" text-anchor="middle" font-size="13">claude · write-like-me (invented example)</text>
-<text x="24" y="65" fill="#7ee787">&gt; Build my style profile from my WhatsApp chats</text>
-<text x="24" y="95" fill="#c9d1d9">May I read a temporary copy of your WhatsApp database (1:1 chats only)?</text>
-<text x="24" y="125" fill="#7ee787">&gt; yes</text>
-<text x="24" y="155" fill="#8b949e">8,912 messages parsed, 4,377 from you written.</text>
-<text x="24" y="185" fill="#8b949e">median 6 words · 58 % without punctuation · 0.3 emojis per message</text>
-<text x="24" y="215" fill="#8b949e">only you use: 🙌 🤙   ·   partners write multi-line 3× as often</text>
-<text x="24" y="245" fill="#c9d1d9">Profile written to ~/.write-like-me/style/profile.md. Does this sound like you?</text>
-<text x="24" y="275" fill="#7ee787">&gt; Answer like me: &quot;Kommst du Samstag mit zum Grillen?&quot;</text>
-<text x="24" y="305" fill="#79c0ff">  jo bin dabei</text>
-<text x="24" y="335" fill="#79c0ff">  soll ich was mitbringen?</text>
+<text x="410" y="25" fill="#8b949e" text-anchor="middle" font-size="13">write-like-me · invented sample data</text>
+<text class="l0" x="22" y="62" fill="#7ee787" xml:space="preserve">$ python3 examples/try.py</text>
+<text class="l1" x="22" y="88" fill="#8b949e" xml:space="preserve">→ parsing two invented WhatsApp chats as &#x27;Robin Example&#x27;</text>
+<text class="l2" x="22" y="114" fill="#8b949e" xml:space="preserve">551 messages parsed, 311 from you written.</text>
+<text class="l3" x="22" y="140" fill="#c9d1d9" xml:space="preserve">median 3 words · 85.5 % under 6 words</text>
+<text class="l4" x="22" y="166" fill="#c9d1d9" xml:space="preserve">most common ending: no punctuation (81.7 %)</text>
+<text class="l5" x="22" y="192" fill="#c9d1d9" xml:space="preserve">vs. the people you write with:</text>
+<text class="l6" x="22" y="218" fill="#c9d1d9" xml:space="preserve">  median words         you      3   them    9.0</text>
+<text class="l7" x="22" y="244" fill="#c9d1d9" xml:space="preserve">  % lowercase starts   you  100.0   them    0.0</text>
+<text class="l8" x="22" y="270" fill="#c9d1d9" xml:space="preserve">  emojis only you use: 😂 🙌 🤙</text>
+<text class="l9" x="22" y="296" fill="#000" xml:space="preserve"></text>
+<text class="l10" x="22" y="322" fill="#7ee787" xml:space="preserve">&gt; claude: Build my style profile, then answer Sam like me:</text>
+<text class="l11" x="22" y="348" fill="#7ee787" xml:space="preserve">  &quot;Are we still on for the climbing gym on Thursday?&quot;</text>
+<text class="l12" x="22" y="374" fill="#8b949e" xml:space="preserve">Profile written to ~/.write-like-me/style/profile.md</text>
+<text class="l13" x="22" y="400" fill="#79c0ff" xml:space="preserve">  yes im in 🙌</text>
+<text class="l14" x="22" y="426" fill="#79c0ff" xml:space="preserve">  7 at the gym?</text>
 </svg>

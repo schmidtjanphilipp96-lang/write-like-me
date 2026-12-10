@@ -10,7 +10,17 @@ The scripts run locally and make no network calls. Claude then reads a sample of
 to write the profile, like any file it reads, so that sample goes to your model provider.
 No upload anywhere else, no API key, no account. Details: [Privacy](#privacy).
 
-![write-like-me demo: profile from WhatsApp, then a draft in your voice](docs/demo.svg)
+![write-like-me demo: style stats from invented sample chats, then a draft in that voice](docs/demo.svg)
+
+## Try it in 30 seconds (no data of yours needed)
+
+```bash
+git clone https://github.com/schmidtjanphilipp96-lang/write-like-me && cd write-like-me
+python3 examples/try.py
+```
+
+It runs the whole pipeline on two invented WhatsApp chats and prints what makes "Robin" sound
+like Robin. Then point it at your own chats.
 
 ## How it works
 
@@ -57,6 +67,7 @@ python3 scripts/parse_whatsapp.py ~/.write-like-me/exports/*/_chat.txt --me "You
 
 python3 scripts/style_stats.py ~/.write-like-me/messages.jsonl --outdir ~/.write-like-me/style \
   --baseline ~/.write-like-me/style/partners.json
+python3 scripts/summary.py ~/.write-like-me/style/stats.json
 ```
 
 Telegram: same flags with `scripts/parse_telegram.py result.json`.

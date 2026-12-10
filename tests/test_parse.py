@@ -169,3 +169,10 @@ def test_privacy_guarantees(tmp_path):
     assert "Petra" not in out.read_text()
     r = run(ROOT / "scripts/style_stats.py", out, "--outdir", tmp_path / "style")
     assert stat.S_IMODE((tmp_path / "style/stats.json").stat().st_mode) == 0o600
+
+
+def test_try_example_runs_on_invented_data():
+    r = run(ROOT / "examples/try.py")
+    assert r.returncode == 0, r.stderr
+    assert "311 of your messages analysed" in r.stdout
+    assert "emojis only you use" in r.stdout

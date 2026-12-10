@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 (2026-12-10) – try it without your own data
+
+- `python3 examples/try.py` runs the full pipeline on two invented WhatsApp chats in seconds
+- `examples/make_sample.py` regenerates the sample data deterministically (every message is made up)
+- New `scripts/summary.py` prints a readable summary of `stats.json`, including how you differ from your contacts
+- Animated demo in the README, built from the real output of the example
+- Docstrings no longer claim that nothing leaves your machine (see Privacy)
+
 ## 0.3.0 (2026-12-09) – security and privacy hardening
 
 - Fix: partner statistics contained the first words of contacts' messages; now numbers only
