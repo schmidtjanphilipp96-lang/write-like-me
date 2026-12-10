@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Parse an Instagram DM export (JSON) into JSONL.
 
-Runs fully offline. Nothing leaves your machine.
+Runs fully offline and makes no network calls.
 
 Export in Instagram: Accounts Center → Your information and permissions →
 Download your information → Messages, format "JSON", no media.
@@ -47,6 +47,7 @@ def load(path: Path):
             "author": unmojibake(m.get("sender_name", "")),
             "text": unmojibake(m.get("content", "")),
             "chat": chat,
+            "ts": m.get("timestamp_ms", 0) // 1000,
         }
 
 
