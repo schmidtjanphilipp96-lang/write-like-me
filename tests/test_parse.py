@@ -34,6 +34,40 @@ def test_android_export(tmp_path):
     assert texts == ["sure, its <email>"]
 
 
+def test_tr_export(tmp_path):
+    out = tmp_path / "m.jsonl"
+    r = run(ROOT / "scripts/parse_whatsapp.py", FIX / "tr_chat.txt", "--me", "Deniz Örnek", "--out", out)
+    assert r.returncode == 0, r.stderr
+    msgs = [json.loads(l) for l in out.read_text(encoding="utf-8").splitlines()]
+    assert [m["text"] for m in msgs] == [
+        "olur saat 17 gibi uyar 👍",
+        "bu mesajı yanlışlıkla attım",
+        "konum <link> adresinde",
+    ]
+    assert msgs[0]["reply_to"] == "yarın kahveye geçelim mi?"
+    assert "Emre Deneme" not in out.read_text(encoding="utf-8")
+
+
+def test_tr_ios_variants_and_skip_patterns(tmp_path):
+    chat = tmp_path / "_chat.txt"
+    chat.write_text(
+        "[09.12.26, 02.15.30 ÖS] Emre Deneme: \u200eMesajlar ve aramalar uçtan uca şifrelidir.\n"
+        "[09.12.26, 02.16.05 ÖS] Emre Deneme: akşam yemeğe ne dersin?\n"
+        "[09.12.26, 02.17.10 ÖS] Deniz Örnek: \u200egörüntü dahil edilmedi\n"
+        "[09.12.26, 02.18.00 ÖS] Deniz Örnek: Bu mesajı sildiniz\n"
+        "[09.12.26, 02.19.00 ÖS] Deniz Örnek: Cevapsız görüntülü arama\n"
+        "[09.12.26, 02.20.12 ÖS] Deniz Örnek: süper olur, sekizde buluşalım\n",
+        encoding="utf-8",
+    )
+    out = tmp_path / "m.jsonl"
+    r = run(ROOT / "scripts/parse_whatsapp.py", chat, "--me", "Deniz Örnek", "--out", out)
+    assert r.returncode == 0, r.stderr
+    msgs = [json.loads(l) for l in out.read_text(encoding="utf-8").splitlines()]
+    assert [m["text"] for m in msgs] == ["süper olur, sekizde buluşalım"]
+    assert msgs[0]["time"] == "02.20.12 ÖS"
+    assert msgs[0]["reply_to"] == "akşam yemeğe ne dersin?"
+
+
 def test_unknown_name_fails():
     r = run(ROOT / "scripts/parse_whatsapp.py", FIX / "ios_chat.txt", "--me", "Nobody")
     assert r.returncode == 2

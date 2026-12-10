@@ -26,7 +26,7 @@ INVISIBLE = dict.fromkeys(map(ord, "‎‏‪‬﻿"), None)
 
 HEADER = re.compile(
     r"^\[?(?P<date>\d{1,4}[./-]\d{1,2}[./-]\d{2,4}),?\s+"
-    r"(?P<time>\d{1,2}:\d{2}(?::\d{2})?(?:\s?[APap]\.?\s?[Mm]\.?)?)\]?"
+    r"(?P<time>\d{1,2}[:.]\d{2}(?:[:.]\d{2})?(?:\s?(?:[APap]\.?\s?[Mm]\.?|Ö[ÖS]|öö|ös))?)\]?"
     r"(?:\s+-|\s*)\s*(?P<author>[^:]{1,80}?):\s(?P<text>.*)$"
 )
 

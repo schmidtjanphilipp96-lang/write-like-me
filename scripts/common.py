@@ -13,17 +13,19 @@ from typing import Callable, Iterable
 
 # Placeholders and system lines that carry no style signal.
 SKIP_PATTERNS = [
-    r"<(Medien|Media) (ausgeschlossen|omitted)>",
+    r"<(Medien|Media) (ausgeschlossen|omitted)>|<Medya dahil edilmedi>",
     r"^(image|video|audio|sticker|GIF|document) omitted$",
     r"^(Bild|Video|Audio|Sticker|GIF|Dokument) weggelassen$",
-    r"(Diese Nachricht wurde gelöscht|This message was deleted|Du hast diese Nachricht gelöscht|You deleted this message)",
-    r"^<(Diese Nachricht wurde bearbeitet|This message was edited)>$",
-    r"Ende-zu-Ende-verschlüsselt|end-to-end encrypted",
+    r"^(görüntü|video|ses|çıkartma|GIF|belge) dahil edilmedi$",
+    r"(Diese Nachricht wurde gelöscht|This message was deleted|Du hast diese Nachricht gelöscht|You deleted this message|Bu mesaj silindi|Bu mesajı sildiniz)",
+    r"^<(Diese Nachricht wurde bearbeitet|This message was edited|Bu mesaj düzenlendi)>$",
+    r"Ende-zu-Ende-verschlüsselt|end-to-end encrypted|uçtan uca şifrelidir",
     r"^(Verpasster|Missed) (Sprachanruf|Videoanruf|voice call|video call)",
+    r"^Cevapsız (sesli|görüntülü) arama",
     r"^null$",
 ]
 SKIP = re.compile("|".join(SKIP_PATTERNS), re.IGNORECASE)
-EDITED = re.compile(r"\s*<(Diese Nachricht wurde bearbeitet|This message was edited)>\s*$")
+EDITED = re.compile(r"\s*<(Diese Nachricht wurde bearbeitet|This message was edited|Bu mesaj düzenlendi)>\s*$")
 
 REDACTIONS = [
     # Order matters: specific patterns first, the broad phone rule late.
