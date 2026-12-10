@@ -124,6 +124,7 @@ WhatsApp Desktop for Mac (local database, no export). WhatsApp iOS and Android e
 `09.12.26, 14:03 - Name: …`, `12/9/26, 2:03 PM - Name: …`). Other locales: open an issue with
 an anonymised sample line.
 Telegram Desktop JSON exports (single chat or full account).
+Instagram DM exports (JSON, `messages/inbox/*/message_*.json`; the latin-1 mojibake of the export is repaired).
 
 ## Roadmap
 
