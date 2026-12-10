@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 (2026-12-10) – blind test
+
+- New `scripts/blind_test.py`: hold out real reply pairs, let Claude draft answers, then guess which reply you really sent (closes #5)
+- Skill mode 3 runs the blind test; Claude only ever sees the incoming messages, never your real answers
+
 ## 0.4.0 (2026-12-10) – try it without your own data
 
 - `python3 examples/try.py` runs the full pipeline on two invented WhatsApp chats in seconds

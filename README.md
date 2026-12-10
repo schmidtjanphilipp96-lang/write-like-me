@@ -35,6 +35,13 @@ like Robin. Then point it at your own chats.
    evidence and a few-shot set. You correct it.
 5. **Draft.** Ask Claude to write anything "like me".
 
+## Blind test: can you spot your own message?
+
+Once your profile exists, Claude drafts replies to 20 real messages you once answered, and
+`scripts/blind_test.py quiz` shows your real reply and the draft side by side in random
+order. You pick the one you sent. Near 50 % means the drafts pass as you. Claude never sees
+your real answers while drafting.
+
 ## Why not fine-tuning?
 
 Projects like [WeClone](https://github.com/xming521/WeClone) fine-tune a model on your chats.
@@ -123,7 +130,7 @@ Telegram Desktop JSON exports (single chat or full account).
 - [ ] Instagram DM exports ([#2](https://github.com/schmidtjanphilipp96-lang/write-like-me/issues/2), PR open)
 - [ ] More WhatsApp locales ([#3](https://github.com/schmidtjanphilipp96-lang/write-like-me/issues/3))
 - [ ] Message bursts: how you split one thought into several messages ([#4](https://github.com/schmidtjanphilipp96-lang/write-like-me/issues/4))
-- [ ] Blind test: can you tell your real message from the draft? ([#5](https://github.com/schmidtjanphilipp96-lang/write-like-me/issues/5))
+- [x] Blind test: can you tell your real message from the draft? ([#5](https://github.com/schmidtjanphilipp96-lang/write-like-me/issues/5))
 - [ ] Signal ([#1](https://github.com/schmidtjanphilipp96-lang/write-like-me/issues/1))
 
 Ideas and questions: [Discussions](https://github.com/schmidtjanphilipp96-lang/write-like-me/discussions).

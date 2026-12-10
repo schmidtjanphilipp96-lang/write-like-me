@@ -176,3 +176,21 @@ def test_try_example_runs_on_invented_data():
     assert r.returncode == 0, r.stderr
     assert "311 of your messages analysed" in r.stdout
     assert "emojis only you use" in r.stdout
+
+
+def test_blind_test_hides_real_replies(tmp_path):
+    msgs = tmp_path / "m.jsonl"
+    chats = sorted((ROOT / "examples/sample").glob("*/_chat.txt"))
+    assert run(ROOT / "scripts/parse_whatsapp.py", *chats, "--me", "Robin Example", "--out", msgs).returncode == 0
+    blind = tmp_path / "blind"
+    r = run(ROOT / "scripts/blind_test.py", "prepare", msgs, "--outdir", blind, "--n", "6")
+    assert r.returncode == 0, r.stderr
+    tasks = [json.loads(l) for l in (blind / "tasks.jsonl").read_text().splitlines()]
+    key = [json.loads(l) for l in (blind / "key.jsonl").read_text().splitlines()]
+    assert len(tasks) == 6 and all(set(t) == {"id", "incoming"} for t in tasks)  # no real reply in tasks
+    import stat
+    assert stat.S_IMODE((blind / "key.jsonl").stat().st_mode) == 0o600
+    (blind / "drafts.jsonl").write_text("".join(json.dumps({"id": k["id"], "draft": k["real"]}) + "\n" for k in key))
+    r = run(ROOT / "scripts/blind_test.py", "quiz", blind, "--guesses", "aaaaaa")
+    assert r.returncode == 0, r.stderr
+    assert json.loads((blind / "result.json").read_text())["tasks"] == 6
