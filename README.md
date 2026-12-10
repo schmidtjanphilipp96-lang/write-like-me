@@ -107,6 +107,16 @@ WhatsApp Desktop for Mac (local database, no export). WhatsApp iOS and Android e
 an anonymised sample line.
 Telegram Desktop JSON exports (single chat or full account).
 
+## Roadmap
+
+- [ ] Instagram DM exports ([#2](https://github.com/schmidtjanphilipp96-lang/write-like-me/issues/2), PR open)
+- [ ] More WhatsApp locales ([#3](https://github.com/schmidtjanphilipp96-lang/write-like-me/issues/3))
+- [ ] Message bursts: how you split one thought into several messages ([#4](https://github.com/schmidtjanphilipp96-lang/write-like-me/issues/4))
+- [ ] Blind test: can you tell your real message from the draft? ([#5](https://github.com/schmidtjanphilipp96-lang/write-like-me/issues/5))
+- [ ] Signal ([#1](https://github.com/schmidtjanphilipp96-lang/write-like-me/issues/1))
+
+Ideas and questions: [Discussions](https://github.com/schmidtjanphilipp96-lang/write-like-me/discussions).
+
 ## Contributing
 
 Parsers for more messengers and locales are the easiest way in; see [CONTRIBUTING.md](CONTRIBUTING.md)
