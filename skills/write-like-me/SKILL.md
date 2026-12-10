@@ -87,6 +87,21 @@ Scripts live next to this skill in `${CLAUDE_PLUGIN_ROOT}/scripts/` (or `scripts
 5. Show the draft as plain text, ready to copy. If several messages are typical for the user,
    show them as separate lines. Offer one shorter alternative.
 
+## Mode 3: Blind test (optional, after the profile exists)
+
+Offer it once the user is happy with the profile: "Want to check if you can tell my drafts
+from your real replies?"
+
+1. `python3 scripts/blind_test.py prepare ~/.write-like-me/messages.jsonl --examples ~/.write-like-me/style/examples.jsonl --outdir ~/.write-like-me/blind`
+2. Read **only** `~/.write-like-me/blind/tasks.jsonl` and `style/profile.md`. **Never read
+   `key.jsonl`** and do not look the incoming messages up in `messages.jsonl`: that would
+   leak the real answers into your drafts. Write one draft per task to
+   `~/.write-like-me/blind/drafts.jsonl` as `{"id": <id>, "draft": "<text>"}`.
+3. Tell the user to run the quiz in their own terminal (it is interactive):
+   `python3 scripts/blind_test.py quiz ~/.write-like-me/blind`
+4. Read `blind/result.json`. Near 50 % means the drafts pass; above 75 % means the profile
+   misses something. Ask which drafts gave themselves away and update the profile.
+
 ## Rules
 
 - **Privacy.** Only the user's own messages go into the profile. Contacts' messages appear only

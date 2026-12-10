@@ -10,7 +10,17 @@ The scripts run locally and make no network calls. Claude then reads a sample of
 to write the profile, like any file it reads, so that sample goes to your model provider.
 No upload anywhere else, no API key, no account. Details: [Privacy](#privacy).
 
-![write-like-me demo: profile from WhatsApp, then a draft in your voice](docs/demo.svg)
+![write-like-me demo: style stats from invented sample chats, then a draft in that voice](docs/demo.svg)
+
+## Try it in 30 seconds (no data of yours needed)
+
+```bash
+git clone https://github.com/schmidtjanphilipp96-lang/write-like-me && cd write-like-me
+python3 examples/try.py
+```
+
+It runs the whole pipeline on two invented WhatsApp chats and prints what makes "Robin" sound
+like Robin. Then point it at your own chats.
 
 ## How it works
 
@@ -24,6 +34,13 @@ No upload anywhere else, no API key, no account. Details: [Privacy](#privacy).
 4. **Profile.** Claude reads your real messages and writes a style profile with numbers, quoted
    evidence and a few-shot set. You correct it.
 5. **Draft.** Ask Claude to write anything "like me".
+
+## Blind test: can you spot your own message?
+
+Once your profile exists, Claude drafts replies to 20 real messages you once answered, and
+`scripts/blind_test.py quiz` shows your real reply and the draft side by side in random
+order. You pick the one you sent. Near 50 % means the drafts pass as you. Claude never sees
+your real answers while drafting.
 
 ## Why not fine-tuning?
 
@@ -57,6 +74,7 @@ python3 scripts/parse_whatsapp.py ~/.write-like-me/exports/*/_chat.txt --me "You
 
 python3 scripts/style_stats.py ~/.write-like-me/messages.jsonl --outdir ~/.write-like-me/style \
   --baseline ~/.write-like-me/style/partners.json
+python3 scripts/summary.py ~/.write-like-me/style/stats.json
 ```
 
 Telegram: same flags with `scripts/parse_telegram.py result.json`.
@@ -107,6 +125,16 @@ WhatsApp Desktop for Mac (local database, no export). WhatsApp iOS and Android e
 an anonymised sample line.
 Telegram Desktop JSON exports (single chat or full account).
 Instagram DM exports (JSON, `messages/inbox/*/message_*.json`; the latin-1 mojibake of the export is repaired).
+
+## Roadmap
+
+- [ ] Instagram DM exports ([#2](https://github.com/schmidtjanphilipp96-lang/write-like-me/issues/2), PR open)
+- [ ] More WhatsApp locales ([#3](https://github.com/schmidtjanphilipp96-lang/write-like-me/issues/3))
+- [ ] Message bursts: how you split one thought into several messages ([#4](https://github.com/schmidtjanphilipp96-lang/write-like-me/issues/4))
+- [x] Blind test: can you tell your real message from the draft? ([#5](https://github.com/schmidtjanphilipp96-lang/write-like-me/issues/5))
+- [ ] Signal ([#1](https://github.com/schmidtjanphilipp96-lang/write-like-me/issues/1))
+
+Ideas and questions: [Discussions](https://github.com/schmidtjanphilipp96-lang/write-like-me/discussions).
 
 ## Contributing
 

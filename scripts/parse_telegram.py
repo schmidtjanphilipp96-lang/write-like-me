@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Parse a Telegram Desktop export (result.json) into JSONL.
 
-Runs fully offline. Nothing leaves your machine.
+Runs fully offline and makes no network calls.
 
 Export in Telegram Desktop: Settings → Advanced → Export Telegram data →
 "Personal chats" (and/or groups), format "Machine-readable JSON", no media.
