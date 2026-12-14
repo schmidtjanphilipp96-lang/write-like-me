@@ -194,3 +194,45 @@ def test_blind_test_hides_real_replies(tmp_path):
     r = run(ROOT / "scripts/blind_test.py", "quiz", blind, "--guesses", "aaaaaa")
     assert r.returncode == 0, r.stderr
     assert json.loads((blind / "result.json").read_text())["tasks"] == 6
+
+
+def test_instagram_export(tmp_path):
+    script = ROOT / "scripts/parse_instagram.py"
+    export = FIX / "instagram_thread.json"
+    r = run(script, export, "--list-authors")
+    assert r.returncode == 0, r.stderr
+    assert {line.strip() for line in r.stdout.splitlines()} == {"2  Zoë", "2  Mint Example"}
+
+    out = tmp_path / "m.jsonl"
+    r = run(script, export, "--me", "Zoë", "--out", out)
+    assert r.returncode == 0, r.stderr
+    raw = out.read_text(encoding="utf-8")
+    first, last = map(json.loads, raw.splitlines())
+    assert (first["date"], first["time"], first["text"]) == ("2025-01-01", "00:01:00", "café 🎹")
+    assert first["reply_to"] == "meet at <link> ?"
+    assert last["text"] == "déjà là 🎹" and "reply_to" not in last  # 30 minutes + 1 ms
+    assert not any(s in raw for s in ("Mint Example", "mint_example", "Zoë", '"ts"', '"author"'))
+
+    r = run(script, export, "--me", "Zoë", "--no-context", "--out", out)
+    assert r.returncode == 0, r.stderr
+    assert "meet at" not in out.read_text(encoding="utf-8")
+
+
+def test_instagram_thread_pages(tmp_path):
+    # The reply and its context fall on different pages. A second chat has the same title.
+    def page(folder, number, sender, ms, text):
+        folder.mkdir(exist_ok=True)
+        msg = {"sender_name": sender, "timestamp_ms": ms, "content": text}
+        (folder / f"message_{number}.json").write_text(
+            json.dumps({"title": "Group", "messages": [msg]}), encoding="utf-8")
+
+    a, b = tmp_path / "a", tmp_path / "b"
+    page(a, 1, "Mint", 4000, "other chat")
+    page(a, 2, "Zoë", 3000, "yes")
+    page(a, 10, "Mint", 2000, "ready?")
+    page(b, 1, "Zoë", 5000, "hello")
+    r = run(ROOT / "scripts/parse_instagram.py", a, b, "--me", "Zoë")
+    assert r.returncode == 0, r.stderr
+    first, second = map(json.loads, r.stdout.splitlines())
+    assert first["text"] == "yes" and first["reply_to"] == "ready?"
+    assert first["chat"] != second["chat"] and "reply_to" not in second

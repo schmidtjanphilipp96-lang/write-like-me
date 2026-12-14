@@ -1,0 +1,12 @@
+{
+  "title": "Mint Example",
+  "thread_path": "inbox/mint_example_42",
+  "messages": [
+    {"sender_name": "Zoë", "timestamp_ms": 1735691520001, "content": "déjà là 🎹"},
+    {"sender_name": "Mint Example", "timestamp_ms": 1735689720000, "content": "still there?"},
+    {"sender_name": "Zo\u00c3\u00ab", "timestamp_ms": 1735689660900, "content": "caf\u00c3\u00a9 \u00f0\u009f\u008e\u00b9"},
+    {"sender_name": "Zoë", "timestamp_ms": 1735689660700, "content": "discard this", "is_unsent": true},
+    {"sender_name": "Mint Example", "timestamp_ms": 1735689660500, "photos": [{"uri": "pic.jpg"}]},
+    {"sender_name": "Mint Example", "timestamp_ms": 1735689660100, "content": "meet at https://example.org/place ?"}
+  ]
+}

@@ -79,6 +79,10 @@ python3 scripts/summary.py ~/.write-like-me/style/stats.json
 
 Telegram: same flags with `scripts/parse_telegram.py result.json`.
 
+Instagram: use the same flags with `scripts/parse_instagram.py messages/inbox/THREAD/message_1.json`
+from a JSON download. For a conversation split across pages, pass its `messages/inbox/THREAD`
+folder instead so replies are paired in chronological order. Times are UTC.
+
 ## Privacy
 
 Your chats are private, and so are the messages of the people you write with. What happens:
@@ -124,10 +128,11 @@ WhatsApp Desktop for Mac (local database, no export). WhatsApp iOS and Android e
 `09.12.26, 14:03 - Name: …`, `12/9/26, 2:03 PM - Name: …`). Other locales: open an issue with
 an anonymised sample line.
 Telegram Desktop JSON exports (single chat or full account).
+Instagram DM JSON exports (single page or thread folder).
 
 ## Roadmap
 
-- [ ] Instagram DM exports ([#2](https://github.com/schmidtjanphilipp96-lang/write-like-me/issues/2), PR open)
+- [x] Instagram DM exports ([#2](https://github.com/schmidtjanphilipp96-lang/write-like-me/issues/2))
 - [ ] More WhatsApp locales ([#3](https://github.com/schmidtjanphilipp96-lang/write-like-me/issues/3))
 - [ ] Message bursts: how you split one thought into several messages ([#4](https://github.com/schmidtjanphilipp96-lang/write-like-me/issues/4))
 - [x] Blind test: can you tell your real message from the draft? ([#5](https://github.com/schmidtjanphilipp96-lang/write-like-me/issues/5))
